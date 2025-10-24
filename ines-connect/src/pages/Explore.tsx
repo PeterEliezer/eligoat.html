@@ -1,10 +1,11 @@
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
+import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { useEffect, useMemo, useState } from 'react';
 import { db } from '../lib/firebase';
 import type { UserProfile } from '../types';
 import { useAuthStore } from '../store/auth';
 import { ensureTwoPartyConversation } from '../lib/chat';
 import { useNavigate } from 'react-router-dom';
+import { currentInstitution } from '../config/institution';
 
 export default function Explore() {
   const [qText, setQText] = useState('');
@@ -14,7 +15,12 @@ export default function Explore() {
 
   useEffect(() => {
     const run = async () => {
-      const qy = query(collection(db, 'users'), orderBy('displayNameLowercase'), limit(50));
+      const qy = query(
+        collection(db, 'users'),
+        where('institution', '==', currentInstitution.code),
+        orderBy('displayNameLowercase'),
+        limit(50)
+      );
       const snap = await getDocs(qy);
       setUsers(snap.docs.map((d) => d.data() as UserProfile));
     };
